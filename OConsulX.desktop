@@ -1,0 +1,13 @@
+#!/usr/bin/env xdg-open
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OConsulX
+Comment=Consul / etcd / Nomad configuration security auditor
+Exec=OConsulX
+Icon=/usr/share/icons/Owl.png
+Terminal=true
+Categories=ONet;
+Keywords=OConsulX;owlsec;security;consul;etcd;nomad;hashicorp;service-discovery;kv;acl;gossip;mtls;
+StartupNotify=true
