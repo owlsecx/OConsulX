@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oconsulx"
-version = "1.0.1"
+version = "1.0"
 description = "Offline Consul / etcd / Nomad configuration auditor — ACL, gossip, mTLS, script-check/raw_exec RCE, exposure; CWE / ATT&CK and SARIF"
 readme = "README.md"
 requires-python = ">=3.8"
