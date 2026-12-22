@@ -8,7 +8,7 @@ version = "1.0"
 description = "Offline Consul / etcd / Nomad configuration auditor — ACL, gossip, mTLS, script-check/raw_exec RCE, exposure; CWE / ATT&CK and SARIF"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ["consul", "etcd", "nomad", "hashicorp", "service-discovery", "acl", "mtls", "security", "audit", "owlsec"]
 classifiers = [
