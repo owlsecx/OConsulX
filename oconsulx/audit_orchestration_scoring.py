@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+from .presence import path_is_dir
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 
-from . import __version__
+from .identity import __version__
 from .access import check_hygiene, check_perms
 from .ansi_colour_system import C
 from .discovery_root_scan import expand_input, group_by_dir
@@ -114,7 +115,7 @@ def audit_targets(targets: Dict[str, List[Path]], ctx: Ctx, group: bool = True) 
         files: List[Path] = []
         dir_groups: List[List[Path]] = []
         for p in targets.get(product, []):
-            if p.is_dir():
+            if path_is_dir(p):
                 ex = expand_input(p, product)
                 if ex:
                     if product == "etcd":

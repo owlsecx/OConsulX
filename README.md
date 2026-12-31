@@ -4,17 +4,17 @@
 ACLs · gossip encryption · mTLS · script-check / raw_exec RCE · exposure · SARIF</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000" alt="Platform Linux"/>
-  <img src="https://img.shields.io/badge/Category-ONet-0a0a0a?style=flat-square&labelColor=b30000" alt="Category ONet"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
-  <img src="https://img.shields.io/badge/Python%203.8%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Python 3.8+"/>
-  <img src="https://img.shields.io/badge/Deps-stdlib%20only-0a0a0a?style=flat-square&labelColor=b30000" alt="Deps stdlib only"/>
-  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-ONet-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python%203.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Deps-stdlib%20only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OConsulX/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/OConsulX/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
@@ -62,11 +62,14 @@ that have actually changed my grade on an engagement, so they're front and centr
   `ETCD_*` env and `--flag` parsers.
 - **Shared checks** — TLS files, permissions, data dirs, hygiene.
 - **Scoring** with CWE / MITRE ATT&CK references and remediation.
-- **Reports** — TXT, Markdown, JSON, CSV, SARIF.
+- **Reports** — HTML, TXT, Markdown, JSON, CSV, SARIF.
 - **Discovery** — `--root` offline filesystem root and host `--scan`.
 - **CI gates** — `--fail-on` / `--min-severity`.
 - **`--list-rules`**, **`--explain RULE`**, **`--template`** hardened baselines.
 - **Self-test** — `--demo`.
+- **Accepted findings** — a JSON list with reason and end date keeps known exceptions out of the score
+- **Comparison** — what is new and what was resolved since an earlier report
+- **No false A** — a file without any Consul / etcd / Nomad setting is refused instead of graded
 
 ---
 
@@ -81,7 +84,7 @@ that have actually changed my grade on an engagement, so they're front and centr
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `OConsulX` from the
-[v1.0 release](https://github.com/owlsecx/OConsulX/releases/tag/v1.0):
+[v2.0.0 release](https://github.com/owlsecx/OConsulX/releases/tag/v2.0.0):
 
 ```bash
 chmod +x OConsulX
@@ -113,7 +116,25 @@ OConsulX --explain <RULE-ID>
 OConsulX --template consul                  # emit a hardened Consul baseline
 OConsulX --demo                             # built-in self-test
 OConsulX --version
+OConsulX --root ./image -o report.html            # the file name decides the format
+OConsulX --root ./image --accept accepted.json    # known exceptions, see below
+OConsulX --root ./image --baseline old.json       # new and resolved findings
+OConsulX --compare old.json new.json -o diff.html # two saved reports
 ```
+
+Exit codes: `0` done, `1` error or a file that is not a Consul / etcd / Nomad configuration, `2` the
+`--fail-on` level was reached (with a comparison: by a new finding), `3` the self-test failed.
+
+### Accepted findings
+
+```json
+[
+  {"rule": "OCX-046", "where": "*", "reason": "decided by the team", "expires": "2027-06-30"}
+]
+```
+
+`where` is compared with the file, `file:line`, the target and the evidence of a finding and may
+use `*` and `?`; `expires` is optional. Accepted findings leave the score but stay listed.
 
 `--help` lists every option.
 
@@ -151,6 +172,14 @@ oconsulx/rendering.py
 oconsulx/rule_catalogue.py
 oconsulx/save_clipboard.py
 oconsulx/ui_primitives.py
+oconsulx/identity.py
+oconsulx/accepted.py
+oconsulx/compare.py
+oconsulx/html_report.py
+oconsulx/htmlkit.py
+oconsulx/interrupt.py
+oconsulx/presence.py
+oconsulx/recognise.py
 oconsulx/value_helpers.py
 ```
 

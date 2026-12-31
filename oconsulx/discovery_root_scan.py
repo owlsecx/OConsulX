@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_entries, path_is_dir, path_is_file
 import os
 import re
 from pathlib import Path
@@ -46,10 +47,10 @@ def discover(root: Path, limit: Optional[int] = None) -> Dict[str, List[Path]]:
     max_depth = int(CONFIG.get("max_depth", 8))
     out: Dict[str, List[Path]] = {"consul": [], "etcd": [], "nomad": []}
     seen: Set[str] = set()
-    starts = [root / d for d in _WALK_DIRS] if str(root) == "/" or (root / "etc").is_dir() else [root]
+    starts = [root / d for d in _WALK_DIRS] if str(root) == "/" or path_is_dir(root / "etc") else [root]
     count = 0
     for start in starts:
-        if not start.is_dir():
+        if not path_is_dir(start):
             continue
         base_depth = len(start.parts)
         for dirpath, dirnames, filenames in os.walk(start, followlinks=False):
@@ -61,7 +62,7 @@ def discover(root: Path, limit: Optional[int] = None) -> Dict[str, List[Path]]:
                 if not kind:
                     continue
                 try:
-                    if not p.is_file() or p.stat().st_size > 2 * 1024 * 1024:
+                    if not path_is_file(p) or p.stat().st_size > 2 * 1024 * 1024:
                         continue
                     key = str(p.resolve())
                 except OSError:
@@ -89,8 +90,8 @@ def group_by_dir(paths: List[Path]) -> List[List[Path]]:
 
 
 def expand_input(p: Path, product: str) -> List[Path]:
-    if p.is_dir():
+    if path_is_dir(p):
         if product == "etcd":
-            return sorted(x for x in p.iterdir() if x.is_file() and classify_path(x) == "etcd")
-        return sorted(x for x in p.iterdir() if x.is_file() and x.suffix.lower() in (".hcl", ".json"))
+            return sorted(x for x in path_entries(p) if path_is_file(x) and classify_path(x) == "etcd")
+        return sorted(x for x in path_entries(p) if path_is_file(x) and x.suffix.lower() in (".hcl", ".json"))
     return [p]

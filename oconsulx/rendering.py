@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+from .ui_primitives import warn
+from .html_report import report_to_html
 import csv
 import io
 import json
 import re
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from . import __version__, __website__
+from .identity import __version__, __website__
 from .ansi_colour_system import C, color
 from .audit_orchestration_scoring import grade_color
 from .finding_model import CATEGORIES, SEVERITIES, _SARIF_LEVEL, _SEV_COLOR, _SEV_RANK, sev_label
@@ -95,6 +97,14 @@ def render_result(result: Dict[str, Any], verbose: bool = True) -> None:
                          str(sc["counts"]["high"]), str(sc["counts"]["medium"])])
         table(["Target", "Role", "Grade", "Score", "Crit", "High", "Med"], rows, max_col=50)
         render_score(result["overall"], "Overall")
+    if result.get("accepted"):
+        section("Accepted, not counted (" + str(len(result["accepted"])) + ")")
+        for f in result["accepted"]:
+            print("  │ " + color(f["rule"], C.DIM) + "  " + f["title"] + color("  " + f["file"], C.DIM))
+            print("  │      " + color("reason: ", C.DIM) + f["reason"]
+                  + (color("  until " + f["expires"], C.DIM) if f["expires"] else ""))
+    for note in result.get("notes") or []:
+        warn(note)
     print()
 
 
@@ -113,6 +123,16 @@ def top_actions(result: Dict[str, Any], n: int = 5) -> List[Dict[str, Any]]:
 def _summary_line(r: Dict[str, Any]) -> str:
     s = r.get("summary") or {}
     return "  " + "  ".join(str(k) + "=" + str(v) for k, v in s.items() if k != "role")
+
+
+def _accepted_lines(result: Dict[str, Any]) -> List[str]:
+    """The accepted findings and the notes about the list, for the text reports."""
+    out = []
+    if result.get("accepted"):
+        out += ["", "ACCEPTED, NOT COUNTED (" + str(len(result["accepted"])) + ")"]
+        out += ["  " + f["rule"] + "  " + f["file"] + (":" + str(f["line"]) if f["line"] else "") + " — " + f["reason"]
+                + (" (until " + f["expires"] + ")" if f["expires"] else "") for f in result["accepted"]]
+    return out + ["NOTE: " + n for n in result.get("notes") or []]
 
 
 def report_to_txt(result: Dict[str, Any]) -> str:
@@ -146,6 +166,7 @@ def report_to_txt(result: Dict[str, Any]) -> str:
     L.append("=" * 78)
     L.append("OVERALL: " + str(ov["score"]) + "/100 grade " + ov["grade"] + "  " +
              ", ".join(k + "=" + str(v) for k, v in ov["counts"].items() if v))
+    L += _accepted_lines(result)
     return "\n".join(L) + "\n"
 
 
@@ -199,6 +220,11 @@ def report_to_md(result: Dict[str, Any]) -> str:
                     continue
                 done.add(f["rule"])
                 L.append("- **" + f["rule"] + " " + _md_esc(f["title"]) + "** — " + _md_esc(f["fix"]))
+    if result.get("accepted"):
+        L += ["", "## Accepted, not counted", "", "| Rule | Finding | Location | Reason | Until |", "|---|---|---|---|---|"]
+        L += ["| " + " | ".join(_md_esc(c) for c in (f["rule"], f["title"], f["file"], f["reason"], f["expires"] or "–")) + " |"
+              for f in result["accepted"]]
+    L += ["", *("- " + _md_esc(n) for n in result["notes"])] if result.get("notes") else []
     return "\n".join(L) + "\n"
 
 
@@ -268,5 +294,5 @@ def report_to_sarif(result: Dict[str, Any]) -> str:
 EXPORTERS: Dict[str, Tuple[Any, str]] = {
     "txt": (report_to_txt, ".txt"), "md": (report_to_md, ".md"),
     "json": (report_to_json, ".json"), "csv": (report_to_csv, ".csv"),
-    "sarif": (report_to_sarif, ".sarif"),
+    "sarif": (report_to_sarif, ".sarif"), "html": (report_to_html, ".html"),
 }

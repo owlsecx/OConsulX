@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .presence import path_exists, path_is_dir
 import difflib
 import os
 import re
@@ -48,7 +49,7 @@ def check_tls_files(d: Doc, refs: List[Tuple[str, Any, bool]]) -> List[Dict[str,
             continue
         seen.add(val)
         rp = d.ctx.real(val, base)
-        if not rp.exists():
+        if not path_exists(rp):
             out.append(d.f("OCX-035", path, path + " = " + val + " (not found)"))
             continue
         if is_key and CONFIG.get("check_perms", True) and (is_world_readable(rp) or
@@ -63,7 +64,7 @@ def check_perms(d: Doc) -> List[Dict[str, Any]]:
         return out
     for p in d.paths:
         disp = d.ctx.display(p)
-        if not p.exists():
+        if not path_exists(p):
             continue
         if is_world_writable(p):
             out.append(finding("OCX-101", file=disp, evidence="mode " + mode_str(p)))
@@ -98,7 +99,7 @@ def check_data_dir(d: Doc, path_key: str, value: Any, strict: bool) -> List[Dict
         return out
     base = d.paths[0].parent if d.paths else None
     rp = d.ctx.real(value, base)
-    if not rp.is_dir():
+    if not path_is_dir(rp):
         return out
     m = file_mode(rp)
     if m is not None and (m & (0o077 if strict else 0o007)):

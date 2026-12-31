@@ -5,7 +5,4 @@
 # CORS, plaintext tokens, Connect CA, etcd client/peer TLS and auth,
 # Nomad drivers. CWE / MITRE ATT&CK, scoring and SARIF. Stdlib only.
 
-__version__ = "1.0"
-__author__  = "khaled.s.haddad"
-__website__ = "owlsec.org"
-__license__ = "GPL-3.0"
+from .identity import __author__, __license__, __version__, __website__
